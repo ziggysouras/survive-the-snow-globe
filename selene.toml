@@ -1,0 +1,5 @@
+std = "roblox"
+exclude = ["src/server/Packages/*"]
+
+[lints]
+unused_variable = "warn"
