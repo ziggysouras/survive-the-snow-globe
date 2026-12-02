@@ -79,6 +79,10 @@ Config.DevProducts = table.freeze({
 	GiantsHug = 0, -- cosmetic server moment
 })
 Config.SnowDayDuration = 15 * 60
+Config.SnowDayMultiplier = 2 -- snowflake coins while Snow Day is on (server-wide)
+Config.BigSatchelMultiplier = 2 -- carry cap multiplier for the Big Satchel pass
+Config.SnowAngelsPerPurchase = 3
+Config.PurchaseHistoryLimit = 50 -- receipt ids kept for ProcessReceipt idempotency
 
 -- CollectionService tags the map uses. The map thread tags parts; services look them up.
 Config.Tags = table.freeze({
