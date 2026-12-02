@@ -71,7 +71,8 @@ end
 local function loadPasses(player: Player)
 	for name, id in Config.GamePasses do
 		if id ~= 0 then
-			local ok, owns = pcall(MarketplaceService.UserOwnsGamePassAsync, MarketplaceService, player.UserId, id)
+			local ok, owns =
+				pcall(MarketplaceService.UserOwnsGamePassAsync, MarketplaceService, player.UserId, id)
 			if ok and owns and player.Parent == Players then
 				grantPass(player, name)
 			end
