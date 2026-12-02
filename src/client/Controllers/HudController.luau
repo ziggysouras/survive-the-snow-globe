@@ -7,6 +7,7 @@
 --   bottom centre: the Toy Shop SELL button and area UNLOCK button when you stand next to them.
 -- Moments: SHAKE! countdown, SURVIVED!, TOSSED! (never with a shop offer), server banners, toasts.
 
+local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local UserInputService = game:GetService("UserInputService")
 
@@ -544,7 +545,13 @@ end
 
 -- HOLD! visibility: near an active spot during Warning or Shake.
 local function refreshHold()
-	local inPhase = state.phase == CycleState.Warning or state.phase == CycleState.Shake
+	-- Holds lock TossDelay seconds into the Shake (core thread), so stop offering HOLD! after that.
+	local tossDelay = (Config.Toss :: any).TossDelay or 1.5
+	local shakeOpen = state.phase == CycleState.Shake
+		and workspace:GetServerTimeNow() < state.endsAt - Config.Cycle.Shake + tossDelay
+	local character = Players.LocalPlayer.Character
+	local tossing = character ~= nil and character:GetAttribute("Tossing") == true
+	local inPhase = (state.phase == CycleState.Warning or shakeOpen) and not tossing
 	local b = ui.hold
 	if state.holding then
 		b:SetKind("Mint")
@@ -833,7 +840,7 @@ function HudController.Start()
 	refreshSatchel()
 	refreshPity()
 
-	-- 10 Hz: countdown text, nearest active hold spot, context button.
+	-- 10 Hz: countdown text, nearest active hold spot (distance to the spot's box, like the server), context button.
 	local maxDist = Config.HoldSpots.MaxHoldDistance * 0.9
 	while true do
 		refreshCountdown()
@@ -842,7 +849,7 @@ function HudController.Start()
 		if pos and #state.activeSpots > 0 then
 			near = Zones.Nearest(state.activeSpots, pos, maxDist) :: BasePart?
 		end
-		if near ~= state.nearSpot then
+		if near ~= state.nearSpot or state.phase == CycleState.Shake then
 			state.nearSpot = near
 			refreshHold()
 		end
