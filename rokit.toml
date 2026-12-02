@@ -1,6 +1,6 @@
 # Tool versions. Run `rokit install` once in this folder.
 [tools]
-rojo = "rojo-rbx/rojo@7.4.4"
+rojo = "rojo-rbx/rojo@7.7.1" # keep >= 7.7.1: older versions break on places saved after 2026-11-11; must match the Studio plugin
 stylua = "JohnnyMorganz/StyLua@2.0.2"
 selene = "Kampfkarren/selene@0.27.1"
 lune = "lune-org/lune@0.8.9"
