@@ -67,6 +67,26 @@ Config.Areas = table.freeze({
 
 Config.MegaShakeHighTierMultiplier = 2 -- Diamond Ice and up
 
+-- Toy Shop (chase thread)
+Config.Shop = table.freeze({
+	SellDistance = 14, -- studs from a ToyShop part's surface; Auto-Sell pass skips this
+	BigSatchelMultiplier = 2, -- Big Satchel game pass: carry cap x2
+})
+
+-- Gifts (chase thread)
+Config.Gifts = table.freeze({
+	DropHeight = 6, -- studs above the player's feet the Gift appears at
+	FeetOffset = 4, -- studs in front of the player so it lands where they can see it
+})
+
+-- In-world leaderboards (chase thread)
+Config.Leaderboards = table.freeze({
+	TopCount = 10,
+	RefreshInterval = 60, -- seconds between board refreshes and score uploads
+	RarestFindStore = "RarestFind_v1",
+	BestStreakStore = "BestStreak_v1",
+})
+
 -- Monetization. Fill in real ids after creating them in Creator Hub. 0 = not created yet.
 Config.GamePasses = table.freeze({
 	BigSatchel = 0, -- 2x carry cap
@@ -89,6 +109,7 @@ Config.Tags = table.freeze({
 	ToyShop = "ToyShop", -- sell zone
 	AreaGate = "AreaGate", -- attribute AreaId
 	PlayerSpawn = "PlayerSpawn",
+	Leaderboard = "Leaderboard", -- BasePart; attribute Board = "RarestFind" | "BestStreak"; board drawn on its Front face
 })
 
 -- Visual style (Morris's taste: bright toy cartoon, chunky glossy UI, Fredoka One)
