@@ -15,7 +15,7 @@
 -- For the local player the same facts are also read from DataController (GoldenGlobe, Shelf).
 --
 -- Public API (UI thread may call):
---   FxController.PlayRarity(tierId, position, finder?)  -- the find effect for a tier
+--   FxController.PlayRarity(tierId, position, finder?, silent?)  -- the find effect for a tier
 --   FxController.Confetti(position, color)               -- a small confetti pop (Gift box opening)
 --
 -- Studio only: hold Left Shift and press 1-7 (rarity finds), G (Golden Globe), R (add a ring),
@@ -461,7 +461,8 @@ function FxController.Confetti(pos: Vector3, color: Color3?)
 end
 
 -- finder: the player who found it (for Globe-ception's name). isLocalFind: the local player found it.
-function FxController.PlayRarity(tierId: string, pos: Vector3, finder: Player?)
+-- silent: skip the find sound (the UI plays it for your own Gift reveal).
+function FxController.PlayRarity(tierId: string, pos: Vector3, finder: Player?, silent: boolean?)
 	local r = rank(tierId)
 	local color = RARITY_COLOR[tierId] or COLORS.Snow
 	local isLocal = finder == player
@@ -480,7 +481,9 @@ function FxController.PlayRarity(tierId: string, pos: Vector3, finder: Player?)
 		drag = 4,
 		light = 0.1,
 	})
-	SoundController.Play(if r >= 3 then "Rare" else "Puff", { pitch = 0.9 + r * 0.08, at = pos })
+	if not silent then
+		SoundController.Play(if r >= 3 then "Rare" else "Puff", { pitch = 0.9 + r * 0.08, at = pos })
+	end
 
 	if r >= 2 then
 		burst(pos, {
@@ -523,7 +526,9 @@ function FxController.PlayRarity(tierId: string, pos: Vector3, finder: Player?)
 	if r >= 6 then
 		auroraSky(FX.CosmicSkySeconds, if tierId == "Secret" then RAINBOW_SEQ else nil)
 		slowMo(FX.SlowMoSeconds)
-		SoundController.Play("Fanfare")
+		if not silent then
+			SoundController.Play("Fanfare")
+		end
 		for i = 1, 3 do
 			task.delay(i * 0.3, function()
 				FxController.Confetti(pos + Vector3.new(0, 2, 0), CONFETTI[i])
@@ -857,13 +862,13 @@ local function onGiftOpened(
 		local root = rootOf(player)
 		if root then
 			FxController.Confetti(root.Position - Vector3.new(0, 1.5, 0), RARITY_COLOR[tierId])
-			FxController.PlayRarity(tierId, root.Position, player)
+			FxController.PlayRarity(tierId, root.Position, player, true) -- UI plays the Reveal sound
 		end
 	end)
 end
 
 local function onBanner(_text: string, tierId: string?)
-	SoundController.Play("Banner")
+	-- The UI draws the banner and plays its sound; this only adds the world/sky part.
 	-- Server-wide moments for finds other players made from their own Gifts.
 	if tierId == "Cosmic" or tierId == "Secret" then
 		auroraSky(FX.CosmicSkySeconds, if tierId == "Secret" then RAINBOW_SEQ else nil)

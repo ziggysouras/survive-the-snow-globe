@@ -31,7 +31,25 @@ local SOUNDS: { [string]: SoundDef } = {
 	Rumble = { id = "", volume = 0.6 }, -- looping low rumble (Warning + Shake)
 	Giggle = { id = "", volume = 0.8 }, -- giant kid giggle at the start of the shake
 	Music = { id = "", volume = 0.3 }, -- looping cozy background music
+	-- UI sounds (the UI thread calls UI/Sound.Play(name, extra); we play them here)
+	Click = { id = "rbxasset://sounds/button.wav", volume = 0.4, pitchJitter = 0.05 }, -- PLACEHOLDER
+	Hover = { id = "", volume = 0.15 },
+	Error = { id = "rbxasset://sounds/button.wav", volume = 0.4 }, -- PLACEHOLDER soft bonk (played low)
+	Open = { id = "rbxasset://sounds/swoosh.wav", volume = 0.25 }, -- PLACEHOLDER
+	Close = { id = "rbxasset://sounds/swoosh.wav", volume = 0.2 }, -- PLACEHOLDER
+	Buy = { id = "rbxasset://sounds/electronicpingshort.wav", volume = 0.5 }, -- PLACEHOLDER soft cha-ching
+	Sell = { id = "rbxasset://sounds/electronicpingshort.wav", volume = 0.45 }, -- PLACEHOLDER
+	Coins = { id = "rbxasset://sounds/electronicpingshort.wav", volume = 0.15, pitchJitter = 0.05 }, -- PLACEHOLDER coin blip
+	Tick = { id = "rbxasset://sounds/button.wav", volume = 0.5 }, -- PLACEHOLDER countdown tick
+	Shout = { id = "rbxasset://sounds/swoosh.wav", volume = 0.5 }, -- PLACEHOLDER
+	Hold = { id = "rbxasset://sounds/action_jump_land.mp3", volume = 0.5 }, -- PLACEHOLDER grab
+	Toast = { id = "rbxasset://sounds/electronicpingshort.wav", volume = 0.2 }, -- PLACEHOLDER
+	GiftReady = { id = "rbxasset://sounds/electronicpingshort.wav", volume = 0.35 }, -- PLACEHOLDER
 }
+
+-- Tier rank (1-7) by tier id, for pitching rare sounds higher.
+local TIER_RANK: { [string]: number } =
+	{ Frosty = 1, Sparkly = 2, Glacier = 3, DiamondIce = 4, Aurora = 5, Cosmic = 6, Secret = 7 }
 
 local SoundController = {}
 
@@ -141,8 +159,38 @@ function SoundController.Init()
 	musicGroup = makeGroup("SnowGlobeMusic", 1)
 end
 
+-- Plays a sound the UI asked for through UI/Sound.
+local function onUISound(name: string, extra: any)
+	if name == "Tick" then
+		SoundController.Play("Tick", { pitch = 1 + ((tonumber(extra) or 1) - 1) * 0.15 })
+	elseif name == "Error" then
+		SoundController.Play("Error", { pitch = 0.6 })
+	elseif name == "Reveal" or name == "Banner" then
+		local r = TIER_RANK[tostring(extra)] or 1
+		if name == "Reveal" then
+			SoundController.Play(if r >= 3 then "Rare" else "Puff", { pitch = 0.9 + r * 0.08 })
+		else
+			SoundController.Play("Banner", { pitch = 0.9 + r * 0.06 })
+		end
+		if r >= 6 then
+			SoundController.Play("Fanfare")
+		end
+	else
+		SoundController.Play(name)
+	end
+end
+
 function SoundController.Start()
 	SoundController.SetLoop("Music", true, 1, 2)
+	-- UI/Sound is the UI thread's hook module; skip quietly if it isn't there yet.
+	local ui = script.Parent.Parent:FindFirstChild("UI")
+	local hook = ui and ui:FindFirstChild("Sound")
+	if hook and hook:IsA("ModuleScript") then
+		local ok, UISound = pcall(require, hook)
+		if ok and type(UISound) == "table" and type(UISound.Connect) == "function" then
+			UISound.Connect(onUISound)
+		end
+	end
 end
 
 return SoundController
