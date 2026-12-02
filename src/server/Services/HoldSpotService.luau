@@ -1,6 +1,7 @@
 --!strict
 -- OWNER: core thread.
--- Each Warning: lights ceil(players * 0.4) random HoldSpot parts (gold glow + light pillar + HOLD prompt), 2 seats each.
+-- Each Warning: lights ceil(players * 0.4) random HoldSpot parts (gold Highlight + HOLD prompt), 2 seats each.
+-- The light beam over each spot is drawn on the client by FxController from HoldSpotsChanged.
 -- Holds are asked for by the ProximityPrompt or Remotes RequestHold, and checked here (phase, distance, free seat).
 -- Holding = the character is pinned to a seat beside the spot until TreasureRain starts (or RequestRelease).
 -- Others call: IsHolding(player), LockHolds() (TossService, at the toss moment), ActiveSpots().
@@ -166,31 +167,6 @@ local function makeVisuals(spot: BasePart, info: ActiveSpot)
 	highlight.Adornee = spot
 	highlight.Parent = spot
 	table.insert(info.visuals, highlight)
-
-	-- A soft gold pillar of light rising from the top of the spot, visible from across the globe.
-	local height = Config.HoldSpots.BeamHeight
-	local width = math.clamp(math.max(spot.Size.X, spot.Size.Z) + 2, 4, 10)
-	local pillar = Instance.new("Part")
-	pillar.Name = "HoldBeam"
-	pillar.Shape = Enum.PartType.Cylinder
-	pillar.Size = Vector3.new(height, width, width)
-	pillar.CFrame = CFrame.new(spot.Position + Vector3.new(0, spot.Size.Y / 2 + height / 2, 0))
-		* CFrame.Angles(0, 0, math.rad(90))
-	pillar.Material = Enum.Material.Neon
-	pillar.Color = GOLD
-	pillar.Transparency = 0.6
-	pillar.Anchored = true
-	pillar.CanCollide = false
-	pillar.CanQuery = false
-	pillar.CanTouch = false
-	pillar.CastShadow = false
-	local light = Instance.new("PointLight")
-	light.Color = GOLD
-	light.Brightness = 3
-	light.Range = 18
-	light.Parent = pillar
-	pillar.Parent = spot
-	table.insert(info.visuals, pillar)
 end
 
 local function activate(spot: BasePart)

@@ -19,7 +19,6 @@ Config.HoldSpots = table.freeze({
 	ActiveRatio = 0.4, -- active spots = ceil(players * ratio), at least MinActive
 	MinActive = 1,
 	MaxHoldDistance = 10, -- studs; server rejects holds farther than this
-	BeamHeight = 60, -- studs; gold light pillar over each glowing spot
 	SeatSideGap = 1.5, -- studs between the spot's side and a holding player
 })
 
