@@ -194,12 +194,12 @@ function Theme.Gradient(parent: GuiObject, top: Color3, bottom: Color3): UIGradi
 	local g = parent:FindFirstChild("Fill") :: UIGradient?
 	if not g then
 		g = Instance.new("UIGradient")
-		assert(g)
+		assert(g, "UIGradient was not created")
 		g.Name = "Fill"
 		g.Rotation = 90
 		g.Parent = parent
 	end
-	assert(g)
+	assert(g, "Fill gradient missing")
 	g.Color = ColorSequence.new(top, bottom)
 	return g
 end
