@@ -28,6 +28,41 @@ Config.Toss = table.freeze({
 	DizzyTime = 2,
 })
 
+-- Client effects (fx thread). Looks only; nothing here changes gameplay.
+Config.Fx = table.freeze({
+	-- Camera shake (multipliers of a base wobble). Warning ramps up to WarningAmp over the 5 s.
+	WarningAmp = 0.18,
+	ShakeAmp = 1,
+	MegaAmp = 1.6,
+	ShakeMoveStuds = 0.5, -- camera position jitter at amp 1
+	ShakeTurnDegrees = 1.4, -- camera rotation jitter at amp 1
+	ShakeFrequency = 7, -- noise speed
+	TiltDegrees = 9, -- slow side-to-side roll of the whole globe
+	MegaTiltDegrees = 15,
+	TiltSpeed = 1.7, -- roll cycles: radians per second
+	RampSeconds = 0.35, -- ease in/out of the shake
+	ReducedMotionScale = 0.35, -- players with Reduced Motion on get a gentler shake
+	-- Particles
+	MobileParticleScale = 0.6, -- touch-only devices emit fewer particles
+	SnowBlastRate = 120,
+	MegaSnowBlastRate = 200,
+	PickupPopThrottle = 0.07, -- min seconds between snowflake pops
+	-- Rare moments
+	CosmicSkySeconds = 8,
+	SlowMoSeconds = 1.2,
+	SlowMoFov = 52,
+	GlobeCeptionNameSeconds = 14,
+	GlassNameHeight = 55, -- studs above the globe floor where Globe-ception names appear
+	TreasureBeamHeight = 70,
+	-- Golden Globe over the head
+	GlobeHeight = 3.2, -- studs above the head
+	GlobeSize = 1.7,
+	GlobeBobStuds = 0.25,
+	GlobeSpinSeconds = 7,
+	GlobeRingRadius = 1.7,
+	GlobeCullDistance = 250, -- hide other players' globes farther than this
+})
+
 -- Survive streak: x1.1 per shake survived, capped at x2
 Config.Streak = table.freeze({
 	StepMultiplier = 0.1,
