@@ -196,10 +196,10 @@ end
 local function activate(spot: BasePart)
 	local attach = Instance.new("Attachment")
 	attach.Name = "HoldPromptAttachment"
+	attach.Parent = spot
 	-- Prompt sits near the ground so it's in reach on tall props.
 	attach.WorldPosition =
 		Vector3.new(spot.Position.X, spot.Position.Y - spot.Size.Y / 2 + 3, spot.Position.Z)
-	attach.Parent = spot
 
 	local prompt = Instance.new("ProximityPrompt")
 	prompt.Name = "HoldPrompt"
