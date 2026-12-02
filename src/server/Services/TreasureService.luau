@@ -132,6 +132,33 @@ function TreasureService.PlayerArea(player: Player): string
 end
 
 ---------------------------------------------------------------------------
+-- Golden Globe attributes (read by FxController to draw everyone's globe)
+--   GoldenGlobe: bool, all 21 main ornaments owned
+--   GoldenGlobeRings: number of Cosmic ornaments owned (0 to 3)
+--   GoldenGlobeCrown: bool, owns the Secret (Globe-ception)
+---------------------------------------------------------------------------
+
+function TreasureService.RefreshGlobeAttributes(player: Player)
+	local data = DataService.Get(player)
+	if not data then
+		return
+	end
+	local rings, crown = 0, false
+	for _, o in Ornaments.List do
+		if (data.Shelf[o.Id] or 0) > 0 then
+			if o.Tier == "Cosmic" then
+				rings += 1
+			elseif o.Tier == "Secret" then
+				crown = true
+			end
+		end
+	end
+	player:SetAttribute("GoldenGlobe", Ornaments.HasGoldenGlobe(data.Shelf))
+	player:SetAttribute("GoldenGlobeRings", rings)
+	player:SetAttribute("GoldenGlobeCrown", crown)
+end
+
+---------------------------------------------------------------------------
 -- Rolling
 ---------------------------------------------------------------------------
 
@@ -195,6 +222,8 @@ local function award(player: Player, r: Roll, countsForPity: boolean): (boolean,
 			"Secret"
 		)
 	end
+
+	TreasureService.RefreshGlobeAttributes(player)
 
 	if r.tier.Banner then
 		events.Banner:FireAllClients(
@@ -517,6 +546,8 @@ function TreasureService.Start()
 	events.RequestOpenGift.OnServerEvent:Connect(function(player)
 		TreasureService.OpenGift(player)
 	end)
+
+	DataService.OnPlayerReady(TreasureService.RefreshGlobeAttributes)
 
 	Players.PlayerRemoving:Connect(function(player)
 		-- Best effort: open a pending Gift while the profile may still be loaded.
