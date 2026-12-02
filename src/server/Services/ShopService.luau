@@ -4,7 +4,7 @@
 -- Contract: read numbers from Shared.Config, names from Shared.Remotes, tags from Config.Tags.
 --
 -- Read by other services:
---   ShopService.SatchelCap(player)        carry cap (Satchel level, x2 with the Big Satchel pass)
+--   ShopService.SatchelCap(player)        final carry cap (Satchel level x MonetizationService.SatchelCapMultiplier)
 --   ShopService.MagnetRadius(player)      extra pickup radius in studs (Scoop Magnet level)
 --   ShopService.WalkSpeed(player)         Boots walk speed
 --   ShopService.StreakMultiplier(player)  x1.1 per shake survived, max x2
@@ -79,9 +79,14 @@ end
 ---------------------------------------------------------------------------
 
 function ShopService.SatchelCap(player: Player): number
+	-- Final cap: core uses this as-is. Big Satchel comes from MonetizationService (1 when it isn't there).
 	local cap = valueOf(player, "Satchel")
-	if hasPass(player, "BigSatchel") then
-		cap *= Config.Shop.BigSatchelMultiplier
+	local Monetization = optional("MonetizationService")
+	if Monetization and type(Monetization.SatchelCapMultiplier) == "function" then
+		local ok, mult = pcall(Monetization.SatchelCapMultiplier, player)
+		if ok and type(mult) == "number" then
+			cap = math.floor(cap * mult)
+		end
 	end
 	return cap
 end

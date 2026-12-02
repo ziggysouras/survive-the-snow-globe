@@ -70,7 +70,6 @@ Config.MegaShakeHighTierMultiplier = 2 -- Diamond Ice and up
 -- Toy Shop (chase thread)
 Config.Shop = table.freeze({
 	SellDistance = 14, -- studs from a ToyShop part's surface; Auto-Sell pass skips this
-	BigSatchelMultiplier = 2, -- Big Satchel game pass: carry cap x2
 })
 
 -- Gifts (chase thread)
