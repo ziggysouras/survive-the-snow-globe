@@ -162,12 +162,21 @@ local function randomSpawnPoint(): Vector3
 				break
 			end
 		end
-		local local_ = Vector3.new(
-			(rng:NextNumber() - 0.5) * region.Size.X,
-			region.Size.Y / 2,
-			(rng:NextNumber() - 0.5) * region.Size.Z
-		)
-		return region.CFrame:PointToWorldSpace(local_) + Vector3.new(0, S.HoverHeight, 0)
+		-- Skip points inside a prop (a tower, a gift box): a flake there could never be scooped
+		-- and would sit in the MaxOnMap budget forever. Retry a few times, then accept the last point.
+		local point = Vector3.zero
+		for _ = 1, 6 do
+			local local_ = Vector3.new(
+				(rng:NextNumber() - 0.5) * region.Size.X,
+				region.Size.Y / 2,
+				(rng:NextNumber() - 0.5) * region.Size.Z
+			)
+			point = region.CFrame:PointToWorldSpace(local_)
+			if groundAt(point.X, point.Z) <= point.Y + 1 then
+				break
+			end
+		end
+		return point + Vector3.new(0, S.HoverHeight, 0)
 	end
 	if not warnedFallback then
 		warnedFallback = true

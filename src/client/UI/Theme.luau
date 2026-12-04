@@ -189,6 +189,15 @@ function Theme.Stroke(parent: GuiObject, thickness: number?, color: Color3?): UI
 	return s
 end
 
+-- Mix a colour toward black (Darken) or white (Lighten) by amount 0..1.
+function Theme.Darken(color: Color3, amount: number): Color3
+	return color:Lerp(Color3.new(0, 0, 0), math.clamp(amount, 0, 1))
+end
+
+function Theme.Lighten(color: Color3, amount: number): Color3
+	return color:Lerp(Color3.new(1, 1, 1), math.clamp(amount, 0, 1))
+end
+
 -- Vertical top -> bottom gradient. The object's BackgroundColor3 must be white (Theme.Fill does this).
 function Theme.Gradient(parent: GuiObject, top: Color3, bottom: Color3): UIGradient
 	local g = parent:FindFirstChild("Fill") :: UIGradient?
