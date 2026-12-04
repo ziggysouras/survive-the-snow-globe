@@ -19,6 +19,7 @@ Config.HoldSpots = table.freeze({
 	ActiveRatio = 0.4, -- active spots = ceil(players * ratio), at least MinActive
 	MinActive = 1,
 	MaxHoldDistance = 10, -- studs; server rejects holds farther than this
+	SeatSideGap = 1.5, -- studs between the spot's side and a holding player
 })
 
 -- Toss
@@ -26,6 +27,11 @@ Config.Toss = table.freeze({
 	SatchelLossFraction = 0.5, -- drop half the satchel; never coins, ornaments or shelf
 	TweenTime = 1.2,
 	DizzyTime = 2,
+	TossDelay = 1.5, -- seconds into Shake when anyone not holding gets tossed (late grabs still count before this)
+	ArcHeight = 35, -- studs; peak of the toss flight
+	SpillPieces = 8, -- the lost snowflakes spill as at most this many pickups
+	SpillRadius = 7, -- studs around the toss point
+	SpillDespawn = 25, -- seconds before unclaimed spill pickups melt
 })
 
 -- Survive streak: x1.1 per shake survived, capped at x2
@@ -40,6 +46,10 @@ Config.Snowflakes = table.freeze({
 	RespawnInterval = 0.5,
 	CoinsPerSnowflake = 1, -- times streak multiplier
 	PickupRadius = 4,
+	PickupCheckInterval = 0.1, -- server pickup scan rate
+	HoverHeight = 2.5, -- studs above the spawn surface
+	FallbackRadius = 60, -- if no SnowflakeSpawn parts are tagged, spawn in this radius around the origin (greybox testing)
+	FullNotifyCooldown = 5, -- seconds between "Satchel full!" toasts
 })
 
 -- Treasure
