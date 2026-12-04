@@ -221,12 +221,34 @@ local function deactivateAll()
 	holdSpotsChanged:FireAllClients({})
 end
 
+-- Areas at least one player here has unlocked (the first area is always open).
+local function reachableAreas(): { [string]: boolean }
+	local out = { [Config.Areas[1].Id] = true }
+	for _, p in Players:GetPlayers() do
+		local data = DataService and DataService.Get(p)
+		if data and data.Areas then
+			for areaId, on in data.Areas do
+				if on then
+					out[areaId] = true
+				end
+			end
+		end
+	end
+	return out
+end
+
 local function lightUpSpots()
 	deactivateAll()
+	-- Only light spots someone in the server can reach: a spot behind a locked gate would leave
+	-- everyone tossed (and a solo player gets just one spot).
+	local reachable = reachableAreas()
 	local spots: { BasePart } = {}
 	for _, inst in CollectionService:GetTagged(Config.Tags.HoldSpot) do
 		if inst:IsA("BasePart") and inst:IsDescendantOf(workspace) then
-			table.insert(spots, inst)
+			local areaId = inst:GetAttribute("AreaId")
+			if type(areaId) ~= "string" or reachable[areaId] then
+				table.insert(spots, inst)
+			end
 		end
 	end
 	if #spots == 0 then
