@@ -144,6 +144,14 @@ function DataService.SpendCoins(player: Player, amount: number): boolean
 	return DataService.AddCoins(player, -amount)
 end
 
+-- Force a save now (used after purchases). Safe to call when the profile is gone.
+function DataService.Save(player: Player)
+	local profile = profiles[player]
+	if profile and profile:IsActive() then
+		profile:Save()
+	end
+end
+
 -- Runs fn for every player once their data is loaded (including players already loaded).
 function DataService.OnPlayerReady(fn: (Player) -> ())
 	table.insert(readyCallbacks, fn)
