@@ -148,6 +148,12 @@ Config.BigSatchelMultiplier = 2 -- carry cap multiplier for the Big Satchel pass
 Config.SnowAngelsPerPurchase = 3
 Config.PurchaseHistoryLimit = 50 -- receipt ids kept for ProcessReceipt idempotency
 
+-- Advent Calendar (money thread): one free Gift a day, UTC days, 1 December to LastDay December.
+Config.Advent = table.freeze({
+	Month = 12,
+	LastDay = 25,
+})
+
 -- CollectionService tags the map uses. The map thread tags parts; services look them up.
 Config.Tags = table.freeze({
 	HoldSpot = "HoldSpot", -- BasePart; attribute AreaId

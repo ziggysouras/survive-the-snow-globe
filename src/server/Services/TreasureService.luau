@@ -368,6 +368,18 @@ function TreasureService.OpenGift(player: Player)
 	events.GiftOpened:FireClient(player, gift.roll.ornament.Id, gift.roll.tier.Id, isNew, coins, pity)
 end
 
+-- A free Gift that opens at once (Advent Calendar). Same odds and pity as a normal Gift.
+function TreasureService.GrantFreeGift(player: Player): boolean
+	local data = DataService.Get(player)
+	if not data then
+		return false
+	end
+	local r = roll(TreasureService.PlayerArea(player), false, false, data.Pity)
+	local isNew, coins, pity = award(player, r, true)
+	events.GiftOpened:FireClient(player, r.ornament.Id, r.tier.Id, isNew, coins, pity)
+	return true
+end
+
 local function giveGift(player: Player, isMega: boolean)
 	local data = DataService.Get(player)
 	if not data then
